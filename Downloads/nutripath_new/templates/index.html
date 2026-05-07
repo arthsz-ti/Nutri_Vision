@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NutriPath Vision</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0f0a;--card:#121d13;--border:#1e3320;
+  --green:#4ade80;--green2:#22c55e;--purple:#a855f7;--purple2:#7c3aed;
+  --white:#f0fff4;--muted:#6b7280;--text:#e2f0e4;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse 60% 40% at 80% 0%,rgba(168,85,247,.07) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 30% at 10% 90%,rgba(74,222,128,.06) 0%,transparent 60%);}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;
+  border-bottom:1px solid var(--border);background:rgba(10,15,10,.85);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:linear-gradient(135deg,rgba(74,222,128,.15),rgba(168,85,247,.15));
+  border:1px solid rgba(74,222,128,.3);}
+.logo-name{font-size:17px;font-weight:800;color:var(--white);}
+.logo-name span{color:var(--green);}
+.logo-sub{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;}
+.badges{display:flex;gap:8px;}
+.badge{padding:4px 10px;border-radius:20px;font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.5px;}
+.bg{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--green);}
+.bp{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);color:var(--purple);}
+main{max-width:820px;margin:0 auto;padding:32px 20px;}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:20px;}
+.tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:600;border-radius:9px;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.tab.active{background:linear-gradient(135deg,rgba(74,222,128,.15),rgba(168,85,247,.1));
+  color:var(--white);border:1px solid rgba(74,222,128,.2);}
+.panel{display:none;}.panel.active{display:block;}
+.drop-zone{border:2px dashed var(--border);border-radius:14px;padding:44px 20px;
+  text-align:center;cursor:pointer;transition:all .2s;background:var(--card);position:relative;overflow:hidden;}
+.drop-zone.drag-over{border-color:var(--green);background:rgba(74,222,128,.05);}
+.drop-zone.has-img{padding:0;border-style:solid;border-color:rgba(74,222,128,.3);}
+.drop-zone img{width:100%;max-height:360px;object-fit:contain;border-radius:12px;display:block;}
+.drop-icon{font-size:36px;margin-bottom:10px;}
+.drop-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:6px;}
+.drop-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:18px;}
+.img-over{position:absolute;top:10px;right:10px;}
+.btn-sel{padding:9px 24px;border-radius:9px;border:1px solid rgba(74,222,128,.3);
+  background:rgba(74,222,128,.08);color:var(--green);cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:600;transition:all .15s;}
+.btn-sel:hover{background:rgba(74,222,128,.18);}
+.btn-danger{padding:6px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.3);
+  background:rgba(239,68,68,.15);color:#f87171;cursor:pointer;font-size:11px;font-family:'Syne',sans-serif;font-weight:600;}
+.cam-wrap{position:relative;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.cam-placeholder{padding:48px 20px;text-align:center;}
+video{width:100%;max-height:360px;object-fit:cover;display:none;border-radius:14px;}
+.cam-corners::before,.cam-corners::after{content:'';position:absolute;width:24px;height:24px;border-color:var(--green);border-style:solid;}
+.cam-corners::before{top:10px;left:10px;border-width:2px 0 0 2px;}
+.cam-corners::after{bottom:10px;right:10px;border-width:0 2px 2px 0;}
+.cam-btns{display:flex;gap:10px;margin-top:12px;}
+.cam-btn{flex:1;padding:10px;border-radius:10px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;transition:all .15s;}
+.cam-start{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.cam-start:hover{background:rgba(74,222,128,.22);}
+.cam-capture{background:linear-gradient(135deg,var(--green2),var(--purple2));color:#fff;}
+.cam-capture:disabled{opacity:.4;cursor:not-allowed;}
+.cam-stop{background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.25);}
+.captured-wrap{display:none;margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid rgba(74,222,128,.3);}
+.captured-wrap img{width:100%;max-height:280px;object-fit:contain;display:block;}
+.btn-analyze{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-top:14px;
+  background:linear-gradient(135deg,var(--green2),var(--purple2));color:#fff;transition:all .2s;}
+.btn-analyze:disabled{opacity:.4;cursor:not-allowed;}
+.btn-analyze:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(74,222,128,.2);}
+.loading{display:none;text-align:center;padding:44px;background:var(--card);
+  border-radius:14px;border:1px solid var(--border);margin-top:20px;}
+.loading.on{display:block;}
+.spinner{width:46px;height:46px;border-radius:50%;border:3px solid var(--border);
+  border-top-color:var(--green);border-right-color:var(--purple);
+  animation:spin .8s linear infinite;margin:0 auto 14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-txt{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;}
+.results{display:none;margin-top:22px;animation:fadeUp .4s ease;}
+.results.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.sec-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr);}}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;position:relative;overflow:hidden;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sg::before{background:linear-gradient(90deg,var(--green),transparent);}
+.sp::before{background:linear-gradient(90deg,var(--purple),transparent);}
+.so::before{background:linear-gradient(90deg,#f97316,transparent);}
+.sb::before{background:linear-gradient(90deg,#38bdf8,transparent);}
+.slabel{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px;}
+.sval{font-size:26px;font-weight:800;color:var(--white);}
+.sval small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px;}
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden;margin-bottom:24px;}
+table{width:100%;border-collapse:collapse;}
+th{padding:9px 12px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+  font-family:'DM Mono',monospace;text-align:left;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);}
+td{padding:11px 12px;font-size:12px;border-bottom:1px solid rgba(30,51,32,.5);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(74,222,128,.03);}
+.fname{font-weight:600;color:var(--white);}
+.cbar{width:44px;height:3px;background:var(--border);border-radius:2px;display:inline-block;vertical-align:middle;margin-left:6px;overflow:hidden;}
+.cfill{height:100%;background:linear-gradient(90deg,var(--green2),var(--purple));border-radius:2px;}
+.ng{font-family:'DM Mono',monospace;color:var(--green);}
+.np{font-family:'DM Mono',monospace;color:var(--purple);}
+.nm{font-family:'DM Mono',monospace;color:var(--muted);}
+.macros{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px;margin-bottom:24px;}
+.mrow{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.mrow:last-child{margin-bottom:0;}
+.mlabel{width:86px;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);flex-shrink:0;}
+.mtrack{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.mbar{height:100%;border-radius:4px;width:0%;transition:width 1s cubic-bezier(.16,1,.3,1);}
+.mc .mbar{background:linear-gradient(90deg,var(--green2),#16a34a);}
+.mp .mbar{background:linear-gradient(90deg,var(--purple),#a78bfa);}
+.mf .mbar{background:linear-gradient(90deg,#f97316,#fb923c);}
+.mval{width:60px;text-align:right;font-size:12px;font-family:'DM Mono',monospace;color:var(--white);}
+.tips{background:linear-gradient(135deg,rgba(168,85,247,.06),rgba(74,222,128,.04));
+  border:1px solid rgba(168,85,247,.2);border-radius:11px;padding:18px;}
+.tips p{font-size:13px;line-height:1.7;color:var(--text);}
+.btn-reset{background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'Syne',sans-serif;
+  font-size:12px;margin-top:20px;transition:all .15s;}
+.btn-reset:hover{border-color:var(--green);color:var(--green);}
+.err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171;
+  padding:12px 16px;border-radius:9px;font-size:13px;margin-top:14px;display:none;}
+.err.on{display:block;}
+input[type=file]{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">🥗</div>
+    <div>
+      <div class="logo-name">NutriPath <span>Vision</span></div>
+      <div class="logo-sub">ANÁLISE NUTRICIONAL COM IA</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge bg">Gemini Vision</span>
+    <span class="badge bp">Gratuito</span>
+  </div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('upload',this)">📁 Upload de Imagem</button>
+    <button class="tab" onclick="switchTab('camera',this)">📷 Câmera / Webcam</button>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="panel active" id="panel-upload">
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-icon">📷</div>
+      <div class="drop-title">Arraste uma foto do seu prato aqui</div>
+      <div class="drop-sub">JPG · PNG · WEBP · até 10 MB</div>
+      <button class="btn-sel" onclick="document.getElementById('fi').click()">Selecionar Imagem</button>
+      <input type="file" id="fi" accept="image/*"/>
+    </div>
+    <div class="err" id="errUp"></div>
+    <button class="btn-analyze" id="btnUp" disabled onclick="analyzeFile()">🔍 Analisar Prato com IA</button>
+  </div>
+
+  <!-- CAMERA -->
+  <div class="panel" id="panel-camera">
+    <div class="cam-wrap">
+      <div class="cam-placeholder" id="camPh">
+        <div class="drop-icon">🎥</div>
+        <div class="drop-title">Câmera não iniciada</div>
+        <div class="drop-sub">Clique em "Ligar Câmera" para começar</div>
+      </div>
+      <video id="video" autoplay playsinline></video>
+      <div class="cam-corners"></div>
+    </div>
+    <div class="captured-wrap" id="capWrap"><img id="capImg" src="" alt="Captura"/></div>
+    <div class="cam-btns">
+      <button class="cam-btn cam-start" id="btnStart" onclick="startCam()">▶ Ligar Câmera</button>
+      <button class="cam-btn cam-capture" id="btnCap" disabled onclick="capture()">📸 Capturar</button>
+      <button class="cam-btn cam-stop" id="btnStop" onclick="stopCam()" style="display:none">⏹ Parar</button>
+    </div>
+    <canvas id="cv" style="display:none"></canvas>
+    <div class="err" id="errCam"></div>
+    <button class="btn-analyze" id="btnCam" disabled onclick="analyzeCam()">🔍 Analisar Captura com IA</button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="load-txt">Gemini está analisando sua refeição...</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="sec-title">Resumo Nutricional</div>
+    <div class="stats">
+      <div class="stat sg"><div class="slabel">Itens</div><div class="sval" id="rItems">0</div></div>
+      <div class="stat so"><div class="slabel">Calorias</div><div class="sval" id="rKcal">0<small>kcal</small></div></div>
+      <div class="stat sp"><div class="slabel">Proteínas</div><div class="sval" id="rProt">0<small>g</small></div></div>
+      <div class="stat sb"><div class="slabel">Carboidratos</div><div class="sval" id="rCarb">0<small>g</small></div></div>
+    </div>
+    <div class="sec-title">Alimentos Detectados</div>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>Alimento</th><th>Peso</th><th>Kcal</th><th>Prot.</th><th>Carb.</th><th>Gord.</th></tr></thead>
+      <tbody id="tbody"></tbody></table>
+    </div>
+    <div class="sec-title">Macronutrientes</div>
+    <div class="macros">
+      <div class="mrow mc"><div class="mlabel">Carboidratos</div><div class="mtrack"><div class="mbar" id="bC"></div></div><div class="mval" id="vC">0g</div></div>
+      <div class="mrow mp"><div class="mlabel">Proteínas</div><div class="mtrack"><div class="mbar" id="bP"></div></div><div class="mval" id="vP">0g</div></div>
+      <div class="mrow mf"><div class="mlabel">Gorduras</div><div class="mtrack"><div class="mbar" id="bF"></div></div><div class="mval" id="vF">0g</div></div>
+    </div>
+    <div class="sec-title">Dicas Nutricionais</div>
+    <div class="tips"><p id="tips"></p></div>
+    <button class="btn-reset" onclick="resetAll()">↩ Nova Análise</button>
+  </div>
+</main>
+<script>
+const EMOJIS={'arroz':'🍚','feijão':'🫘','feijao':'🫘','frango':'🍗','bife':'🥩','carne':'🥩',
+  'batata':'🥔','salada':'🥗','tomate':'🍅','alface':'🥬','ovo':'🍳','macarrão':'🍝',
+  'macarrao':'🍝','peixe':'🐟','pizza':'🍕','hambúrguer':'🍔','hamburguer':'🍔',
+  'pão':'🍞','pao':'🍞','sopa':'🥣','banana':'🍌','maçã':'🍎','laranja':'🍊',
+  'brócolis':'🥦','brocolis':'🥦','cenoura':'🥕','feijoada':'🫘','churrasco':'🥩','couve':'🥬','farofa':'🌾'};
+function emo(n){const l=n.toLowerCase();for(const[k,v]of Object.entries(EMOJIS))if(l.includes(k))return v;return'🍽️';}
+
+let camStream=null, capturedBlob=null, uploadFile=null;
+
+function switchTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name!=='camera'&&camStream)stopCam();
+}
+
+// UPLOAD
+const dz=document.getElementById('dropZone');
+document.getElementById('fi').addEventListener('change',e=>{if(e.target.files[0])setUpload(e.target.files[0]);});
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))setUpload(f);});
+function setUpload(f){
+  uploadFile=f;
+  dz.innerHTML=`<img src="${URL.createObjectURL(f)}"/><div class="img-over"><button class="btn-danger" onclick="clearUp(event)">✕ Remover</button></div>`;
+  dz.classList.add('has-img');
+  document.getElementById('btnUp').disabled=false;
+}
+function clearUp(e){
+  e.stopPropagation();uploadFile=null;
+  dz.innerHTML=`<div class="drop-icon">📷</div><div class="drop-title">Arraste uma foto do seu prato aqui</div><div class="drop-sub">JPG · PNG · WEBP · até 10 MB</div><button class="btn-sel" onclick="document.getElementById('fi').click()">Selecionar Imagem</button>`;
+  dz.classList.remove('has-img');document.getElementById('btnUp').disabled=true;
+}
+
+// CAMERA
+const video=document.getElementById('video'),cv=document.getElementById('cv');
+async function startCam(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    video.srcObject=camStream;video.style.display='block';
+    document.getElementById('camPh').style.display='none';
+    document.getElementById('btnCap').disabled=false;
+    document.getElementById('btnStop').style.display='';
+    document.getElementById('btnStart').style.display='none';
+  }catch(e){showErr('errCam','⚠️ Câmera: '+e.message);}
+}
+function stopCam(){
+  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+  video.style.display='none';document.getElementById('camPh').style.display='';
+  document.getElementById('btnCap').disabled=true;
+  document.getElementById('btnStop').style.display='none';
+  document.getElementById('btnStart').style.display='';
+}
+function capture(){
+  cv.width=video.videoWidth;cv.height=video.videoHeight;
+  cv.getContext('2d').drawImage(video,0,0);
+  cv.toBlob(blob=>{
+    capturedBlob=blob;
+    document.getElementById('capImg').src=URL.createObjectURL(blob);
+    document.getElementById('capWrap').style.display='block';
+    document.getElementById('btnCam').disabled=false;
+  },'image/jpeg',.92);
+}
+
+// ANALYZE — envia para o backend Flask
+async function sendToFlask(blob, errId){
+  document.getElementById('loading').classList.add('on');
+  document.getElementById('results').classList.remove('on');
+  showErr(errId,'');
+  const fd=new FormData();fd.append('image',blob,'foto.jpg');
+  try{
+    const res=await fetch('/analyze',{method:'POST',body:fd});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error);
+    render(data);
+  }catch(e){showErr(errId,'⚠️ '+e.message);}
+  finally{document.getElementById('loading').classList.remove('on');}
+}
+function analyzeFile(){if(uploadFile)sendToFlask(uploadFile,'errUp');}
+function analyzeCam(){if(capturedBlob)sendToFlask(capturedBlob,'errCam');}
+
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.toggle('on',!!msg);}
+
+function render(data){
+  const foods=data.foods||[],t=data.totals||{};
+  document.getElementById('rItems').textContent=foods.length;
+  document.getElementById('rKcal').innerHTML=Math.round(t.kcal||0)+'<small>kcal</small>';
+  document.getElementById('rProt').innerHTML=(t.protein_g||0).toFixed(1)+'<small>g</small>';
+  document.getElementById('rCarb').innerHTML=(t.carb_g||0).toFixed(1)+'<small>g</small>';
+  document.getElementById('tbody').innerHTML=foods.map(f=>`<tr>
+    <td class="fname">${emo(f.name)} ${f.name}<span class="cbar"><span class="cfill" style="width:${f.confidence||80}%"></span></span></td>
+    <td class="nm">${f.weight_g}g</td><td class="ng">${Math.round(f.kcal)}</td>
+    <td class="np">${(f.protein_g||0).toFixed(1)}g</td>
+    <td class="nm">${(f.carb_g||0).toFixed(1)}g</td>
+    <td class="nm">${(f.fat_g||0).toFixed(1)}g</td></tr>`).join('');
+  const tot=(t.carb_g+t.protein_g+t.fat_g)||1;
+  setTimeout(()=>{
+    document.getElementById('bC').style.width=(t.carb_g/tot*100)+'%';
+    document.getElementById('bP').style.width=(t.protein_g/tot*100)+'%';
+    document.getElementById('bF').style.width=(t.fat_g/tot*100)+'%';
+  },100);
+  document.getElementById('vC').textContent=(t.carb_g||0).toFixed(1)+'g';
+  document.getElementById('vP').textContent=(t.protein_g||0).toFixed(1)+'g';
+  document.getElementById('vF').textContent=(t.fat_g||0).toFixed(1)+'g';
+  document.getElementById('tips').textContent=data.tips||'';
+  document.getElementById('results').classList.add('on');
+}
+function resetAll(){
+  document.getElementById('results').classList.remove('on');
+  clearUp({stopPropagation:()=>{}});
+  capturedBlob=null;
+  document.getElementById('capWrap').style.display='none';
+  document.getElementById('btnCam').disabled=true;
+}
+</script>
+</body>
+</html>
