@@ -13,7 +13,7 @@ os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 # ──────────────────────────────────────────────
 DEMO_MODE = True
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_API_KEY = "AIzaSyCr68oJ_KK1IFGMPKsJ0l5Yhaw3yK2fFSI"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
 
 PROMPT = """Você é um nutricionista especializado em análise visual de alimentos brasileiros.
